@@ -10,7 +10,7 @@ const noteRoutes = require("./routes/notes")
 const app = express()
 
 // Security
-app.use(helmet)
+app.use(helmet())
 app.use(generalLimiter)
 
 // CORS

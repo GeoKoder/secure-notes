@@ -5,14 +5,13 @@ const { PrismaClient } = require("@prisma/client");
 const authenticate = require("../middleware/auth");
 const validate = require("../middleware/validate");
 const { registerSchema, loginSchema } = require("../validators/auth");
-const { use } = require("react");
 
 const router = express.Router();
 const prisma = new PrismaClient();
 
 function generateToken(user) {
   return jwt.sign(
-    { userId: user, email: user.email, role: user.role },
+    { userId: user.id, email: user.email, role: user.role },
     process.env.JWT_SECRET,
     { expiresIn: "24h" },
   );
@@ -23,7 +22,7 @@ router.post("/register", validate(registerSchema), async (req, res) => {
   try {
     const { email, password, name } = req.body;
 
-    const existingUser = await prisma.user.findUnique({ where: email });
+    const existingUser = await prisma.user.findUnique({ where: { email } });
     if (existingUser) {
       return res
         .status(409)
