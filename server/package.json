@@ -18,7 +18,7 @@
     }
   },
   "packageManager": "pnpm@12.23.0",
-  "type": "module",
+  "type": "commonjs",
   "dependencies": {
     "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
