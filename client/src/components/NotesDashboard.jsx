@@ -16,9 +16,12 @@ export default function NotesDashboard() {
     category: "General",
   });
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Fetch Notes
   const fetchNotes = async () => {
+    setIsLoading(true);
     try {
       const params = {};
       if (selectedCategory) params.category = selectedCategory;
@@ -28,6 +31,8 @@ export default function NotesDashboard() {
       setCategories(res.data.categories);
     } catch (err) {
       setError("Failed to load notes");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -39,6 +44,7 @@ export default function NotesDashboard() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setIsSaving(true);
 
     try {
       if (editingNote) {
@@ -52,6 +58,8 @@ export default function NotesDashboard() {
       fetchNotes();
     } catch (err) {
       setError(err.response?.data?.error || "Failed to save note");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -106,7 +114,7 @@ export default function NotesDashboard() {
         </div>
       </header>
 
-      {error && <div className="error-message">{error}</div>}
+      {error && <div className="error-message" role="alert">{error}</div>}
 
       {/* Search and Filter Bar */}
       <div className="toolbar">
@@ -169,7 +177,7 @@ export default function NotesDashboard() {
             <option value="School">School</option>
           </select>
           <div className="form-actions">
-            <button type="submit">{editingNote ? "Update" : "Create"}</button>
+            <button type="submit" disabled={isSaving}>{isSaving ? <><span className="spinner" /> Saving…</> : editingNote ? "Update Note" : "Create Note"}</button>
             <button
               type="button"
               onClick={handleCancel}
@@ -183,7 +191,9 @@ export default function NotesDashboard() {
 
       {/* Notes List */}
       <div className="notes-grid">
-        {notes.length === 0 ? (
+        {isLoading ? (
+          <div className="loading-notes" role="status"><span className="spinner" /> Loading your notes…</div>
+        ) : notes.length === 0 ? (
           <p className="empty-state">
             {searchQuery || selectedCategory
               ? "No notes match your search."

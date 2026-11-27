@@ -8,7 +8,7 @@ function AppContent() {
     const { user, loading }  = useAuth()
     const [showRegister, setShowRegister] = useState(false)
 
-    if (loading) return <div className="loading">Loading...</div>
+    if (loading) return <div className="loading" role="status"><span className="spinner" />Loading your private notes…</div>
 
     if (user) return <NotesDashboard />
 
